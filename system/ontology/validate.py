@@ -368,7 +368,13 @@ def conforming_instances() -> Graph:
     g.add((huawei, BR.affects, se))            # affects: SanctionedEntity → SupplyEdge
     g.add((huawei, BR.riskScore, Literal("0.9", datatype=XSD.decimal)))
     g.add((event, BR.disrupts, tf))            # disrupts: Event → TradeFlow
-    g.add((jpctl, BR.restricts, hf))           # restricts: ExportControl → Product
+    hf_item = EX.HFItem                        # 방안 B: 지정 품목을 분리하고 HS 로 근사
+    g.add((hf_item, RDF.type, INTL.ControlledItem))
+    g.add((hf_item, RDFS.label, Literal('Hydrogen fluoride (designated)', lang='en')))
+    g.add((hf_item, INTL.designationWording, Literal('Hydrogen fluoride')))
+    g.add((jpctl, BR.restricts, hf_item))      # restricts: ExportControl → ControlledItem
+    g.add((hf_item, INTL.isRestrictedBy, jpctl))
+    g.add((hf_item, INTL.approximatedByHSCode, hf))
     g.add((op, BR.circumvents, sanc))          # circumvents: OwnershipPath → Sanction
     g.add((dep, BR.exposes, risk))             # exposes: Dependency → RiskNode
     g.add((dep, BR.geoRisk, Literal("0.6", datatype=XSD.decimal)))
@@ -425,12 +431,16 @@ def violating_instances() -> Graph:
     g.add((bad_prod, RDF.type, CORE.Product))        # Sanction 아님 → 위반
     g.add((bad_op2, BR.circumvents, bad_prod))
 
-    # 위반7: restricts 의 range 는 Product 인데 Organization 을 줌
+    # 위반7: restricts 의 range 는 ControlledItem 인데 Organization 을 줌
     bad_ec = EX.BadExportControl
     g.add((bad_ec, RDF.type, INTL.ExportControl))
     bad_org2 = EX.BadRestrictTarget
-    g.add((bad_org2, RDF.type, CORE.Organization))   # Product 아님 → 위반
+    g.add((bad_org2, RDF.type, CORE.Organization))   # ControlledItem 아님 → 위반
     g.add((bad_ec, BR.restricts, bad_org2))
+
+    # 위반8(6차 재심 필수 3): 근사·발령통제 연결이 없는 지정 품목 → 최소치 위반 2건
+    bad_item = EX.OrphanControlledItem
+    g.add((bad_item, RDF.type, INTL.ControlledItem))
 
     return g
 
@@ -531,12 +541,53 @@ def has_class_violation_on_path(results_graph: Graph, path_uri) -> bool:
     return False
 
 
+def check_controlled_item_constraints(onto, shapes_path):
+    """[1i] ControlledItem 제약의 비공허성.
+
+    6차 재심 대응으로 근사 1+·발령통제 1+ 를 필수화하고 문언 부재를 경고로
+    두었으나, 그 형태를 통째로 지워도 하네스가 PASS 하는 것을 실측했다
+    (2026-08-05). 위반 표본을 넣는 것만으로는 부족하며, 각 제약이 실제로
+    발화하는지 개별 주입으로 세야 한다.
+    """
+    from rdflib.namespace import SH as _SH
+    from pyshacl import validate as _shv
+
+    def _run(g):
+        _c, rg, _t = _shv(
+            data_graph=g, shacl_graph=str(shapes_path),
+            ont_graph=ont_for_shacl(onto), inference="rdfs",
+            abort_on_first=False, meta_shacl=False, advanced=True, debug=False)
+        return (sum(1 for _ in rg.subjects(_SH.resultSeverity, _SH.Violation)),
+                sum(1 for _ in rg.subjects(_SH.resultSeverity, _SH.Warning)))
+
+    def _sample(drop=None):
+        g = Graph()
+        ctl, item, prod = EX.PCtl, EX.PItem, EX.PProd
+        g.add((ctl, RDF.type, INTL.ExportControl))
+        g.add((item, RDF.type, INTL.ControlledItem))
+        g.add((prod, RDF.type, CORE.Product))
+        if drop != "wording":
+            g.add((item, INTL.designationWording, Literal("probe wording")))
+        if drop != "control":
+            g.add((item, INTL.isRestrictedBy, ctl))
+        if drop != "hs":
+            g.add((item, INTL.approximatedByHSCode, prod))
+        g.add((ctl, BR.restricts, item))
+        return g
+
+    clean_v, _w0 = _run(_sample())
+    hs_v, _w1 = _run(_sample("hs"))
+    ctl_v, _w2 = _run(_sample("control"))
+    _v3, wd_w = _run(_sample("wording"))
+    return clean_v == 0, hs_v > 0, ctl_v > 0, wd_w > 0
+
+
 def main():
     onto = load_ontology()
     shapes_path = HERE / "shapes.ttl"
 
     print("=" * 70)
-    print("SSK ontology validation harness (11 checks)")
+    print("SSK ontology validation harness (12 checks)")
     print("=" * 70)
 
     # --- 1) 일관성 ---
@@ -666,14 +717,27 @@ def main():
     else:
         print(f"    FAIL  conflicting sample conforms {c_bad} (must be False), "
               f"consistent sample conforms {c_good} (must be True)")
+    # --- 1i) ControlledItem 제약 비공허성 ---
+    print("\n[1i] Non-vacuity of the ControlledItem constraints: each must fire "
+          "on its own injected omission")
+    ci_clean, ci_hs, ci_ctl, ci_wd = check_controlled_item_constraints(onto, shapes_path)
+    ci_ok = ci_clean and ci_hs and ci_ctl and ci_wd
+    if ci_ok:
+        print("    PASS  clean sample raises none; omitting the HS approximation and "
+              "omitting the issuing control each raise a violation; omitting the "
+              "designation wording raises a warning (documented exception)")
+    else:
+        print(f"    FAIL  clean={ci_clean} hs={ci_hs} control={ci_ctl} "
+              f"wording={ci_wd} — a constraint is vacuous")
+
     # --- 게이트 ---
     print("\n" + "=" * 70)
     gate = (ok_cons and ok_probe and ok_role and id_same and (not id_diff) and c1
-            and (not c2 and n_viol > 0) and range_ok and merge_ok)
+            and (not c2 and n_viol > 0) and range_ok and merge_ok and ci_ok)
     if gate:
         print("GATE: PASS — consistency (non-vacuous) + role-typing contract + identity axiom + module documents "
               "+ conforming sample + violation detection + per-relation range probes "
-              "+ merge-conflict detection")
+              "+ merge-conflict detection + ControlledItem constraint non-vacuity")
     else:
         print("GATE: FAIL")
     print("=" * 70)

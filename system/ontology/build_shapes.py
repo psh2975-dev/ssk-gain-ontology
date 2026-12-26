@@ -38,7 +38,7 @@ BR = Namespace(BASE + "bridge#")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 SHAPES = Namespace(BASE + "shapes#")
 
-VERSION = "0.1.9"
+VERSION = "0.1.13"
 # 릴리스 날짜는 고정한다. 실행일을 쓰면 재생성물이 날마다 달라져
 # 체크섬으로 기탁물을 검증할 수 없다.
 TODAY = "2026-08-01"
@@ -415,10 +415,26 @@ def build_shapes(g: Graph):
     prop_shape(g, dis, BR.disrupts, name="disrupts", cls=GVC.TradeFlow,
                message="disrupts 의 range 는 TradeFlow.")
 
-    # restricts: domain=ExportControl, range=Product
+    # restricts: domain=ExportControl, range=ControlledItem (방안 B, 2026-08-05)
     res = node_shape(g, SHAPES.RestrictsShape, INTL.ExportControl, "restricts 제약")
-    prop_shape(g, res, BR.restricts, name="restricts", cls=CORE.Product,
-               message="restricts 의 range 는 Product.")
+    prop_shape(g, res, BR.restricts, name="restricts", cls=INTL.ControlledItem,
+               message="restricts 의 range 는 ControlledItem.")
+
+    # ControlledItem 제약(6차 재심 필수 3): 근사 1개 이상 + 발령 통제 연결 1개
+    # 이상은 위반, 지정 문언 부재는 경고(원문이 문언을 싣지 않는 소스 예외).
+    apx = node_shape(g, SHAPES.ControlledItemShape, INTL.ControlledItem,
+                     "ControlledItem 제약")
+    prop_shape(g, apx, INTL.approximatedByHSCode, name="approximatedByHSCode",
+               cls=CORE.Product, min_count=1,
+               message="지정 품목은 HS 품목군 근사를 1개 이상 가져야 한다.")
+    prop_shape(g, apx, INTL.isRestrictedBy, name="isRestrictedBy",
+               cls=INTL.ExportControl, min_count=1,
+               message="지정 품목은 발령 수출통제 연결을 1개 이상 가져야 한다.")
+    ps_w = prop_shape(g, apx, INTL.designationWording, name="designationWording",
+               min_count=1,
+               message="지정 문언 부재(소스가 문언을 싣지 않는 예외는 문서화).")
+    g.remove((ps_w, SH.severity, SH.Violation))
+    g.add((ps_w, SH.severity, SH.Warning))
 
     # circumvents: domain=OwnershipPath, range=Sanction
     cir = node_shape(g, SHAPES.CircumventsShape, INTL.OwnershipPath, "circumvents 제약")

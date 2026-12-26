@@ -46,17 +46,26 @@ PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
 results = {"graph": "pilot_kg_demo.ttl", "triples": len(g), "queries": {}}
 
 # CQ4: 어떤 품목이 어떤 수출통제로 제한되는가
+# 방안 B(2026-08-05): 통제의 직접 대상은 지정 품목(ControlledItem)이고, HS
+# 품목군은 approximatedByHSCode 근사 홉을 거친다. 질의가 그 두 층을 함께 낸다.
 q4 = PREF + """
-SELECT ?control ?scope ?hs ?plabel WHERE {
-  ?control a intl:ExportControl ; bridge:restricts ?p .
+SELECT ?control ?scope ?item ?ilabel ?hs ?plabel WHERE {
+  ?control a intl:ExportControl ; bridge:restricts ?item .
   OPTIONAL { ?control intl:controlScope ?scope }
+  OPTIONAL { ?item rdfs:label ?ilabel }
+  ?item intl:approximatedByHSCode ?p .
   ?p core:hsCode ?hs ; rdfs:label ?plabel .
 } ORDER BY ?hs"""
-rows4 = [{"control": str(r.control), "scope": str(r.scope), "hsCode": str(r.hs), "product": str(r.plabel)}
+rows4 = [{"control": str(r.control), "scope": str(r.scope),
+          "item": str(r.item), "designation": (str(r.ilabel) if r.ilabel else None),
+          "hsCode": str(r.hs), "hsGroup": str(r.plabel)}
          for r in g.query(q4)]
-results["queries"]["CQ4_restricts"] = {"sparql": "ExportControl -restricts-> Product",
-                                       "rows": rows4, "n": len(rows4), "expected_n": 3,
-                                       "pass": len(rows4) == 3}
+results["queries"]["CQ4_restricts"] = {
+    "sparql": "ExportControl -restricts-> ControlledItem -approximatedByHSCode-> Product",
+    "note": "The control restricts designated items; each row also carries the HS "
+            "commodity group approximating that item in trade statistics.",
+    "rows": rows4, "n": len(rows4), "expected_n": 3,
+    "pass": len(rows4) == 3}
 
 # CQ2: 정책 이벤트 전후 품목 무역흐름 변화 (reified magnitude + 전후 실측값)
 q2 = PREF + """
@@ -216,15 +225,17 @@ SELECT ?depLabel ?hhi ?prodLabel ?ecLabel WHERE {
   ?prod a gvc:RiskNode ; core:hsCode ?hs .
   OPTIONAL { ?prod core:label ?pl }
   BIND(COALESCE(?pl, CONCAT("HS ", ?hs)) AS ?prodLabel)
-  ?ec bridge:restricts ?prod ; core:label ?ecLabel .
+  ?ec bridge:restricts ?item ; core:label ?ecLabel .
+  ?item intl:approximatedByHSCode ?prod .
 } ORDER BY ?depLabel"""
 rows5 = [{"dependency": str(r.depLabel), "hhi": float(r.hhi),
           "risk_node": str(r.prodLabel), "restricting_control": str(r.ecLabel)}
          for r in g_dep.query(q5)]
 results["queries"]["CQ5_concentration_exposure"] = {
     "graph": "pilot_kg_deposit.ttl",
-    "sparql": "Dependency -exposes-> RiskNode (typed on the product) joined to the "
-              "ExportControl that restricts it",
+    "sparql": "Dependency -exposes-> RiskNode (typed on the product) joined, via "
+              "approximatedByHSCode, to the ExportControl whose designated item "
+              "that product approximates",
     "note": "Partial: single-source concentration is exercised through derived "
             "exposes edges (rule stated on bridge:exposes applied to observed "
             "dependencies and documented controls; no threshold invented). The "
@@ -232,7 +243,54 @@ results["queries"]["CQ5_concentration_exposure"] = {
             "one of the two concentration senses of CQ5.",
     "rows": rows5, "n": len(rows5), "pass": len(rows5) > 0}
 
-ok = all(v["pass"] for v in results["queries"].values())
+# ── CQ 상태 체계 + 미실행 문항 템플릿 (5차 재심 쟁점 2, 2026-08-05) ─────────
+# 세 상태: executed and answered / executed but partial / specified but untested.
+# CQ9~17 은 실행 가능한 SPARQL 템플릿을 두 그래프에 실제 실행해 구문 유효성을
+# 증명하되, 데이터가 없다는 사실을 숨기지 않는다(행 수를 그대로 기록).
+from cq_templates import TEMPLATES  # 6차 재심: 어휘 대조 검사와 공유
+
+STATUS = {"CQ1": "executed but partial", "CQ2": "executed and answered",
+          "CQ3": "executed but partial", "CQ4": "executed and answered",
+          "CQ5": "executed but partial", "CQ6": "executed and answered",
+          "CQ7": "executed and answered", "CQ8": "executed but partial"}
+KEYMAP = {"CQ1": "CQ1_sanction_program", "CQ2": "CQ2_disrupts",
+          "CQ3": "CQ3_ownership_traversal", "CQ4": "CQ4_restricts",
+          "CQ5": "CQ5_concentration_exposure", "CQ6": "CQ6_cross_domain_identity",
+          "CQ7": "CQ7_hhi", "CQ8": "CQ8_sanctioned_by_hq_country"}
+
+status_rows = []
+for cq in [f"CQ{i}" for i in range(1, 18)]:
+    if cq in STATUS:
+        q = results["queries"][KEYMAP[cq]]
+        status_rows.append({
+            "cq": cq, "status": STATUS[cq],
+            "graph": q.get("graph", "pilot_kg_demo.ttl"),
+            "rows": q["n"],
+            "unmet": (None if STATUS[cq] == "executed and answered"
+                      else q.get("note", "partial dimension declared in the article")),
+        })
+    else:
+        title, tq, need, shape = TEMPLATES[cq]
+        rec = {"cq": cq, "status": "specified but untested", "title": title,
+               "template_sparql": tq, "required_input": need,
+               "expected_output": shape}
+        for gname, gg in (("pilot_kg_deposit.ttl", g_dep), ("pilot_kg_demo.ttl", g)):
+            try:
+                n = len(list(gg.query(PREF + tq)))
+                rec[f"rows_{gname}"] = n
+            except Exception as e:
+                rec[f"rows_{gname}"] = f"SYNTAX ERROR: {type(e).__name__}"
+        rec["note"] = ("Template executes (syntax valid) but the answering data are "
+                       "not yet collected; the question is not answered at this release.")
+        status_rows.append(rec)
+results["cq_status"] = status_rows
+
+# 템플릿 구문 오류는 게이트 실패로 취급
+tmpl_ok = all(not (isinstance(r.get("rows_pilot_kg_deposit.ttl"), str)
+                   or isinstance(r.get("rows_pilot_kg_demo.ttl"), str))
+              for r in status_rows if r["status"] == "specified but untested")
+
+ok = all(v["pass"] for v in results["queries"].values()) and tmpl_ok
 results["all_pass"] = ok
 (OUT / "cq_query_results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps({k: {"n": v["n"], "pass": v["pass"]} for k, v in results["queries"].items()},

@@ -9326,19 +9326,19 @@ kg:record%3Awikidata%3Aspatial%253AQ908741 a core:Record ;
     core:source "Wikidata"^^xsd:string .
 
 kg:stmt%3Arestricts%3AEC%3AJP%3A2019-07%3AHS%3A281111 a rdf:Statement ;
-    rdf:object kg:HS%3A281111 ;
+    rdf:object kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A281111 ;
     rdf:predicate bridge:restricts ;
     rdf:subject kg:EC%3AJP%3A2019-07 ;
     bridge:scope "individual license"^^xsd:string .
 
 kg:stmt%3Arestricts%3AEC%3AJP%3A2019-07%3AHS%3A370790 a rdf:Statement ;
-    rdf:object kg:HS%3A370790 ;
+    rdf:object kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A370790 ;
     rdf:predicate bridge:restricts ;
     rdf:subject kg:EC%3AJP%3A2019-07 ;
     bridge:scope "individual license"^^xsd:string .
 
 kg:stmt%3Arestricts%3AEC%3AJP%3A2019-07%3AHS%3A391190 a rdf:Statement ;
-    rdf:object kg:HS%3A391190 ;
+    rdf:object kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A391190 ;
     rdf:predicate bridge:restricts ;
     rdf:subject kg:EC%3AJP%3A2019-07 ;
     bridge:scope "individual license"^^xsd:string .
@@ -10854,6 +10854,10 @@ kg:coverage%3AWikidata_maritime_nodes a core:SourceCoverage ;
     core:identifierStatus "authoritative" ;
     core:observedCount 22 ;
     core:source "Wikidata maritime nodes" .
+
+kg:ctrlitem%3AEC%3AUS-BIS%3A2020-12-18%3A848620 a intl:ControlledItem ;
+    intl:approximatedByHSCode kg:HS%3A848620 ;
+    intl:isRestrictedBy kg:EC%3AUS-BIS%3A2020-12-18 .
 
 kg:id%3AHS%3A280461 a core:Identifier ;
     core:canonicalId "HS:280461"^^xsd:string ;
@@ -17220,17 +17224,27 @@ kg:AUTHORITY%3ABIS a core:Organization ;
     core:source "Federal_Register" ;
     core:tier "T1" .
 
-kg:EC%3AUS-BIS%3A2020-12-18 a intl:ExportControl ;
-    bridge:restricts kg:HS%3A848620 ;
-    core:canonicalId "EC:US-BIS:2020-12-18" ;
-    core:collectedDate "2026-08-03"^^xsd:date ;
+kg:HS%3A281111 a core:Material,
+        core:Product ;
+    rdfs:label "Hydrogen fluoride" ;
+    core:canonicalId "281111" ;
     core:evidenceType "documented" ;
+    core:hasIdentifier kg:id%3AHS%3A281111 ;
+    core:hsCode "281111" ;
     core:identifierStatus "authoritative" ;
-    core:label "Addition of SMIC to the BIS Entity List (85 FR 83416)"^^xsd:string ;
-    core:source "Federal_Register" ;
-    core:tier "T1" ;
-    core:validFrom "2020-12-18"^^xsd:date ;
-    intl:controlScope "licence requirement for items subject to the EAR; presumption of denial for items uniquely required for production at technology nodes of 10 nanometers or below"^^xsd:string .
+    core:label "Hydrogen fluoride" ;
+    core:source "WCO HS 2022" .
+
+kg:HS%3A391190 a core:Material,
+        core:Product ;
+    rdfs:label "Fluorinated polyimide" ;
+    core:canonicalId "391190" ;
+    core:evidenceType "documented" ;
+    core:hasIdentifier kg:id%3AHS%3A391190 ;
+    core:hsCode "391190" ;
+    core:identifierStatus "authoritative" ;
+    core:label "Fluorinated polyimide" ;
+    core:source "WCO HS 2022" .
 
 kg:OFAC%3AEL-f25ce386ffdf11f0f460392c91b96ee78141109820d76d71fd64f982 a intl:SanctionedEntity ;
     rdfs:label "Semiconductor Manufacturing International Corporation (SMIC)" ;
@@ -17405,6 +17419,24 @@ kg:country%3AUSA a core:Country ;
     core:label "USA" ;
     core:source "ISO3166" ;
     core:tier "T1" .
+
+kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A281111 a intl:ControlledItem ;
+    rdfs:label "Hydrogen fluoride (designated)" ;
+    intl:approximatedByHSCode kg:HS%3A281111 ;
+    intl:designationWording "Hydrogen fluoride" ;
+    intl:isRestrictedBy kg:EC%3AJP%3A2019-07 .
+
+kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A370790 a intl:ControlledItem ;
+    rdfs:label "Photoresist (designated)" ;
+    intl:approximatedByHSCode kg:HS%3A370790 ;
+    intl:designationWording "Photoresist" ;
+    intl:isRestrictedBy kg:EC%3AJP%3A2019-07 .
+
+kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A391190 a intl:ControlledItem ;
+    rdfs:label "Fluorinated polyimide (designated)" ;
+    intl:approximatedByHSCode kg:HS%3A391190 ;
+    intl:designationWording "Fluorinated polyimide" ;
+    intl:isRestrictedBy kg:EC%3AJP%3A2019-07 .
 
 kg:dataset%3Aeto-semiconductor a prov:Entity ;
     rdfs:label "ETO Advanced Semiconductor"@en ;
@@ -17723,6 +17755,18 @@ kg:988400U1MOSUV7QYXD28 a core:Organization ;
     core:tier "T1" ;
     intl:subsidiaryOf kg:724500Y6DUVHQD6OXN27 .
 
+kg:EC%3AUS-BIS%3A2020-12-18 a intl:ExportControl ;
+    bridge:restricts kg:ctrlitem%3AEC%3AUS-BIS%3A2020-12-18%3A848620 ;
+    core:canonicalId "EC:US-BIS:2020-12-18" ;
+    core:collectedDate "2026-08-03"^^xsd:date ;
+    core:evidenceType "documented" ;
+    core:identifierStatus "authoritative" ;
+    core:label "Addition of SMIC to the BIS Entity List (85 FR 83416)"^^xsd:string ;
+    core:source "Federal_Register" ;
+    core:tier "T1" ;
+    core:validFrom "2020-12-18"^^xsd:date ;
+    intl:controlScope "licence requirement for items subject to the EAR; presumption of denial for items uniquely required for production at technology nodes of 10 nanometers or below"^^xsd:string .
+
 kg:GE2JXXQPCG3D6EUN2L16 a core:Organization ;
     core:collectedDate "2026-07-16"^^xsd:date ;
     core:hasIdentifier kg:id%3ALEI%3AGE2JXXQPCG3D6EUN2L16 ;
@@ -17731,28 +17775,6 @@ kg:GE2JXXQPCG3D6EUN2L16 a core:Organization ;
     core:source "GLEIF_L2" ;
     core:tier "T1" ;
     intl:subsidiaryOf kg:724500Y6DUVHQD6OXN27 .
-
-kg:HS%3A281111 a core:Material,
-        core:Product ;
-    rdfs:label "Hydrogen fluoride" ;
-    core:canonicalId "281111" ;
-    core:evidenceType "documented" ;
-    core:hasIdentifier kg:id%3AHS%3A281111 ;
-    core:hsCode "281111" ;
-    core:identifierStatus "authoritative" ;
-    core:label "Hydrogen fluoride" ;
-    core:source "WCO HS 2022" .
-
-kg:HS%3A391190 a core:Material,
-        core:Product ;
-    rdfs:label "Fluorinated polyimide" ;
-    core:canonicalId "391190" ;
-    core:evidenceType "documented" ;
-    core:hasIdentifier kg:id%3AHS%3A391190 ;
-    core:hsCode "391190" ;
-    core:identifierStatus "authoritative" ;
-    core:label "Fluorinated polyimide" ;
-    core:source "WCO HS 2022" .
 
 kg:OFAC%3A1042 a intl:SanctionedEntity ;
     rdfs:label "INSTITUTO NACIONAL DE TURISMO DE CUBA" ;
@@ -23068,6 +23090,18 @@ kg:player%3ABroadcom a core:Organization,
     intl:listsEntity kg:OFAC%3A7226,
         kg:OFAC%3ASDN-13120 .
 
+kg:HS%3A370790 a core:Material,
+        core:Product,
+        gvc:RiskNode ;
+    rdfs:label "Photoresist" ;
+    core:canonicalId "370790" ;
+    core:evidenceType "documented" ;
+    core:hasIdentifier kg:id%3AHS%3A370790 ;
+    core:hsCode "370790" ;
+    core:identifierStatus "authoritative" ;
+    core:label "Photoresist" ;
+    core:source "WCO HS 2022" .
+
 kg:HS%3A848620 a core:Product,
         gvc:RiskNode ;
     core:hasIdentifier kg:id%3AHS%3A848620 ;
@@ -23124,32 +23158,6 @@ kg:player%3AQualcomm a core:Organization,
     intl:listsEntity kg:OFAC%3A4632,
         kg:OFAC%3A4642,
         kg:OFAC%3ASDN-57596 .
-
-kg:EC%3AJP%3A2019-07 a intl:ExportControl ;
-    rdfs:label "Japan export control on 3 semiconductor materials (2019-07)" ;
-    bridge:restricts kg:HS%3A281111,
-        kg:HS%3A370790,
-        kg:HS%3A391190 ;
-    core:canonicalId "EC:JP:2019-07" ;
-    core:evidenceType "documented" ;
-    core:identifierStatus "authoritative" ;
-    core:label "Japan export control on 3 semiconductor materials (2019-07)" ;
-    core:source "METI/literature" ;
-    core:tier "T1" ;
-    core:validFrom "2019-07-04"^^xsd:date ;
-    intl:controlScope "individual export license (three materials, to Korea)" .
-
-kg:HS%3A370790 a core:Material,
-        core:Product,
-        gvc:RiskNode ;
-    rdfs:label "Photoresist" ;
-    core:canonicalId "370790" ;
-    core:evidenceType "documented" ;
-    core:hasIdentifier kg:id%3AHS%3A370790 ;
-    core:hsCode "370790" ;
-    core:identifierStatus "authoritative" ;
-    core:label "Photoresist" ;
-    core:source "WCO HS 2022" .
 
 kg:OFAC%3A3751 a intl:SanctionedEntity ;
     rdfs:label "MOA NICKEL SA" ;
@@ -23587,6 +23595,20 @@ kg:OFAC%3ASDN-57596 a intl:SanctionedEntity ;
         kg:OFAC%3ASDN-50286,
         kg:OFAC%3ASDN-50355,
         kg:OFAC%3ASDN-50907 .
+
+kg:EC%3AJP%3A2019-07 a intl:ExportControl ;
+    rdfs:label "Japan export control on 3 semiconductor materials (2019-07)" ;
+    bridge:restricts kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A281111,
+        kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A370790,
+        kg:ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A391190 ;
+    core:canonicalId "EC:JP:2019-07" ;
+    core:evidenceType "documented" ;
+    core:identifierStatus "authoritative" ;
+    core:label "Japan export control on 3 semiconductor materials (2019-07)" ;
+    core:source "METI/literature" ;
+    core:tier "T1" ;
+    core:validFrom "2019-07-04"^^xsd:date ;
+    intl:controlScope "individual export license (three materials, to Korea)" .
 
 kg:OFAC%3A4632 a intl:SanctionedEntity ;
     rdfs:label "BANK MARKAZI JOMHOURI ISLAMI IRAN" ;

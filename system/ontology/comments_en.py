@@ -45,14 +45,28 @@ COMMENTS_EN = {
    "Top-level class of every first-class individual in the knowledge graph.",
  "valid_time(시작·종료) 등 시간 유효구간을 표현하는 reification 노드.":
    "Reification node expressing a validity interval (valid-time start and end).",
+ "수출통제가 지정하는 통제 대상 품목의 종류(물질·장비·기술). 동일성 기준은 발령 통제와 그 지정 문언이다. 무역 통계와의 연결은 approximatedByHSCode 로 HS 품목군에 근사한다.":
+   "Kind of item designated by an export control (material, equipment or technology). Identity criterion: the issuing control together with its designation wording. Connection to trade statistics is by approximation to HS commodity groups via approximatedByHSCode.",
+ "통제 대상 품목이 무역 통계에서 근사되는 HS 품목군. 하나의 품목이 여러 품목군에 근사될 수 있고, 품목군은 지정 문언보다 넓은 집계 단위다.":
+   "The HS commodity group by which a controlled item is approximated in trade statistics. One item may be approximated by several groups, and a group is a broader aggregation unit than the designation wording.",
+ "수출통제가 지정 품목을 제한한다. 판정 규칙: 통제의 지정 문언이 품목을 특정하면 통제 대상이며, 무역 통계 연결은 approximatedByHSCode 를 따른다.":
+   "An export control restricts a designated item. Decision rule: an item is controlled when the control designation wording specifies it; the connection to trade statistics follows approximatedByHSCode.",
+ "품목군이 통제의 근사 범위에 든다(HS 수준 집계 서술). 지정 문언 수준의 직접 대상은 ControlledItem 과 restricts 가 표현한다.":
+   "The commodity group falls within the approximated scope of a control (an HS-level aggregate statement). The direct object at designation level is expressed by ControlledItem and restricts.",
  "LEI·ISO·HS 등 표준 식별자 값 객체.":
    "Value object for standard identifiers such as LEI, ISO codes and HS codes.",
  "법인·기업·기관. canonical_id = LEI(GLEIF, ISO 17442).":
    "Legal person, firm or institution. Canonical identifier: LEI (GLEIF, ISO 17442).",
  "주권국가. canonical_id = ISO 3166-1 alpha-3.":
    "Sovereign state. Canonical identifier: ISO 3166-1 alpha-3.",
- "교역·통제 대상 품목. canonical_id = HS code(6자리), fallback ECCN.":
-   "Product subject to trade or control. Canonical identifier: HS code (six digits), ECCN as fallback.",
+ "무역 통계의 HS 6단위 품목군(상품 분류 위치). canonical_id = HS code(6자리). 법적 통제의 직접 대상이 아니며, 지정 품목은 intl:ControlledItem 이 표현한다.":
+   "HS six-digit commodity group in trade statistics (a nomenclature position). Canonical identifier: HS code (six digits). Not the direct object of a legal control; designated items are expressed by intl:ControlledItem.",
+ "발령 통제 문서가 품목을 특정하는 지정 문언. 동일성 기준의 후반부다. 원문이 문언을 싣지 않은 항목은 부재로 두며 형태 검증이 경고 수준으로 보고한다(예외 문서화).":
+   "The designation wording by which the issuing control document specifies the item; the second half of the identity criterion. Items whose source ships no wording leave it absent, reported at warning level by shape validation (documented exception).",
+ "지정 품목이 어느 수출통제로 제한되는지의 명시 연결. bridge:restricts 의 역관계이며, 개방세계에서 형태 검증이 셀 수 있도록 실체화 시 함께 발행한다.":
+   "Explicit link from a designated item to the export control restricting it. Inverse of bridge:restricts, emitted at materialisation so that shape validation can count it under the open-world assumption.",
+ "수출통제 분류번호(ECCN). HS 와 별개인 통제 분류 체계이므로 지정 품목의 속성이다. 품목군(core:Product)의 식별자 축이 아니다.":
+   "Export Control Classification Number (ECCN). A control classification distinct from HS, so it is a property of the designated item, not an identifier axis of the commodity group (core:Product).",
  "시점·기간을 갖는 사건. 국제관계 모듈이 GeopoliticalEvent로 세분.":
    "Occurrence with a time point or interval; specialised by the international relations module as GeopoliticalEvent.",
  "정부·국제기구의 법령·조치. 국제관계 모듈이 세분.":

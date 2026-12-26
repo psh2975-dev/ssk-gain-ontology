@@ -1,11 +1,11 @@
 {
  "counts": {
-  "named_classes": 32,
-  "rigid": 27,
+  "named_classes": 33,
+  "rigid": 28,
   "anti_rigid": 4,
   "category": 1,
-  "own_identity": 18,
-  "dependent": 11,
+  "own_identity": 19,
+  "dependent": 12,
   "subsumption_violations": 0
  },
  "violations": [],
@@ -135,6 +135,12 @@
    "own_identity": true,
    "dependent": true,
    "identity_criterion": "origin, destination, product and year"
+  },
+  "intl:ControlledItem": {
+   "rigidity": "rigid",
+   "own_identity": true,
+   "dependent": true,
+   "identity_criterion": "issuing control and its designation wording"
   },
   "intl:ExportControl": {
    "rigidity": "rigid",

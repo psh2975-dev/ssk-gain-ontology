@@ -118,15 +118,6 @@ core:declaresCoverage a owl:ObjectProperty ;
     rdfs:isDefinedBy ssk:core ;
     rdfs:range core:SourceCoverage .
 
-core:eccn a owl:DatatypeProperty ;
-    rdfs:label "eccn"@en,
-        "ECCN"@ko ;
-    rdfs:comment "Export Control Classification Number (ECCN); control-side fallback identifier for HS."@en,
-        "수출통제 분류번호(ECCN). HS의 통제 측 fallback 식별자."@ko ;
-    rdfs:domain core:Product ;
-    rdfs:isDefinedBy ssk:core ;
-    rdfs:range xsd:string .
-
 core:endYear a owl:DatatypeProperty ;
     rdfs:label "endYear"@en,
         "종료연도"@ko ;
@@ -387,8 +378,8 @@ core:Country a owl:Class ;
 core:Product a owl:Class ;
     rdfs:label "Product"@en,
         "품목"@ko ;
-    rdfs:comment "Product subject to trade or control. Canonical identifier: HS code (six digits), ECCN as fallback."@en,
-        "교역·통제 대상 품목. canonical_id = HS code(6자리), fallback ECCN."@ko ;
+    rdfs:comment "HS six-digit commodity group in trade statistics (a nomenclature position). Canonical identifier: HS code (six digits). Not the direct object of a legal control; designated items are expressed by intl:ControlledItem."@en,
+        "무역 통계의 HS 6단위 품목군(상품 분류 위치). canonical_id = HS code(6자리). 법적 통제의 직접 대상이 아니며, 지정 품목은 intl:ControlledItem 이 표현한다."@ko ;
     rdfs:isDefinedBy ssk:core ;
     rdfs:subClassOf core:Entity .
 
@@ -403,7 +394,7 @@ core:Entity a owl:Class ;
 ssk:core a owl:Ontology ;
     dcterms:created "2026-08-04"^^xsd:date ;
     dcterms:title "SSK 온톨로지: core 모듈 (공유 상위·LEI·시공간)"@ko ;
-    owl:versionInfo "0.1.9" .
+    owl:versionInfo "0.1.13" .
 
 _:n0002 rdf:first core:Event ;
     rdf:rest ( core:Policy ) .

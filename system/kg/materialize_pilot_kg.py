@@ -209,14 +209,27 @@ def build_graph(files: list[Path], report: dict) -> Graph:
                 skipped_edges += 1
                 continue
             pred = term(e["predicate"])
-            g.add((nuri(s), pred, nuri(o)))
+            target = nuri(o)
+            if e.get("predicate") == "bridge:restricts":
+                # 방안 B(2026-08-05): 통제의 직접 대상은 지정 품목이며 HS 품목군은
+                # approximatedByHSCode 근사 연결로 표현한다.
+                item = KG[quote(f"ctrlitem:{s}:{o}", safe="")]
+                g.add((item, RDF.type, INTL.ControlledItem))
+                olabel = nodes[o].get("label")
+                if olabel:
+                    g.add((item, RDFS.label, Literal(f"{olabel} (designated)")))
+                    g.add((item, INTL.designationWording, Literal(str(olabel))))
+                g.add((item, INTL.isRestrictedBy, nuri(s)))
+                g.add((item, INTL.approximatedByHSCode, nuri(o)))
+                target = item
+            g.add((nuri(s), pred, target))
             attrs = [(k, e[k]) for k in EDGE_ATTRS if e.get(k) is not None]
             if attrs:
                 st = KG[quote("stmt:" + str(e.get("_edge_id")), safe="")]
                 g.add((st, RDF.type, RDF.Statement))
                 g.add((st, RDF.subject, nuri(s)))
                 g.add((st, RDF.predicate, pred))
-                g.add((st, RDF.object, nuri(o)))
+                g.add((st, RDF.object, target))
                 for k, v in attrs:
                     p2, dt = EDGE_ATTRS[k]
                     g.add((st, p2, Literal(str(v), datatype=dt)))
@@ -426,6 +439,7 @@ def reify_identifiers(g: Graph, report: dict) -> dict:
             dup += 1
         pair_seen.setdefault(key, ident)
     report["duplicate_identifier_pairs"] = dup
+    report["duplicate_controlled_items"] = duplicate_controlled_items(g)
     return report
 
 
@@ -488,7 +502,18 @@ def add_case_smic(g: Graph, report: dict) -> dict:
     g.add((ec, INTL.controlScope, Literal(ec_d["controlScope"], datatype=XSD.string)))
     stamp(ec, ec_d)
     for hs in ec_d["restricts_hs"]:
-        g.add((ec, BR.restricts, by_hs[hs]))
+        # 방안 B(2026-08-05): 통제의 직접 대상은 지정 품목(ControlledItem)이고,
+        # HS 품목군은 approximatedByHSCode 로 근사 연결한다.
+        prod = by_hs[hs]
+        item = KG[quote(f"ctrlitem:{ec_d['canonicalId']}:{hs}", safe="")]
+        g.add((item, RDF.type, INTL.ControlledItem))
+        plabel = g.value(prod, CORE.label)
+        if plabel is not None:
+            g.add((item, RDFS.label, Literal(f"{plabel} (designated)", datatype=XSD.string)))
+            g.add((item, INTL.designationWording, Literal(str(plabel), datatype=XSD.string)))
+        g.add((ec, BR.restricts, item))
+        g.add((item, INTL.isRestrictedBy, ec))
+        g.add((item, INTL.approximatedByHSCode, prod))
 
     li_d = d["listing"]
     li = KG[quote(li_d["canonicalId"], safe="")]
@@ -539,9 +564,15 @@ def derive_exposes(g: Graph, report: dict) -> dict:
     큐레이션되어 있고, 위험은 실측이 아니라 문서화된 통제의 존재다.
     """
     n = 0
+    # 방안 B: restricts 는 지정 품목을 가리키므로, 품목군이 통제 아래인지는
+    # 근사 홉(item -approximatedByHSCode-> product)을 거쳐 판정한다.
+    controlled_groups = set()
+    for item in set(g.objects(None, BR.restricts)):
+        for grp in g.objects(item, INTL.approximatedByHSCode):
+            controlled_groups.add(grp)
     for dep in set(g.subjects(RDF.type, GVC.Dependency)):
         for prod in g.objects(dep, GVC.dependsOnProduct):
-            if (None, BR.restricts, prod) in g:
+            if prod in controlled_groups:
                 g.add((prod, RDF.type, GVC.RiskNode))
                 g.add((dep, BR.exposes, prod))
                 n += 1
@@ -721,14 +752,26 @@ def add_deposit_extras(g: Graph) -> dict:
         if s not in ok_nodes or o not in ok_nodes:
             continue
         pred = term(e["predicate"])
-        g.add((nuri(s), pred, nuri(o)))
+        target = nuri(o)
+        if e.get("predicate") == "bridge:restricts":
+            # 방안 B(2026-08-05): 통제 대상 품목을 실체화하고 HS 품목군에 근사 연결
+            item = KG[quote(f"ctrlitem:{s}:{o}", safe="")]
+            g.add((item, RDF.type, INTL.ControlledItem))
+            olabel = g.value(nuri(o), RDFS.label)
+            if olabel is not None:
+                g.add((item, RDFS.label, Literal(f"{olabel} (designated)")))
+                g.add((item, INTL.designationWording, Literal(str(olabel))))
+            g.add((item, INTL.isRestrictedBy, nuri(s)))
+            g.add((item, INTL.approximatedByHSCode, nuri(o)))
+            target = item
+        g.add((nuri(s), pred, target))
         attrs = [(k, e[k]) for k in EDGE_ATTRS if e.get(k) is not None]
         if attrs:
             st = KG[quote("stmt:" + str(e.get("_edge_id")), safe="")]
             g.add((st, RDF.type, RDF.Statement))
             g.add((st, RDF.subject, nuri(s)))
             g.add((st, RDF.predicate, pred))
-            g.add((st, RDF.object, nuri(o)))
+            g.add((st, RDF.object, target))
             for k, v in attrs:
                 p2, dt = EDGE_ATTRS[k]
                 g.add((st, p2, Literal(str(v), datatype=dt)))
@@ -756,6 +799,25 @@ def add_deposit_extras(g: Graph) -> dict:
     return rep
 
 
+
+def duplicate_controlled_items(g: Graph) -> int:
+    """같은 발령 통제 + 같은 지정 문언의 별개 지정 품목 수(6차 재심 필수 3).
+
+    동일성 기준(통제+문언)이 데이터에서 중복 주조되면 보고한다. 0 이 정상이며,
+    실체화가 결정론적 IRI 를 쓰므로 중복은 소스 중복의 신호다.
+    """
+    seen, dups = {}, 0
+    for item in set(g.subjects(RDF.type, INTL.ControlledItem)):
+        ctl = g.value(item, INTL.isRestrictedBy)
+        w = g.value(item, INTL.designationWording)
+        if ctl is None or w is None:
+            continue
+        key = (str(ctl), str(w))
+        if key in seen and seen[key] != item:
+            dups += 1
+        seen[key] = item
+    return dups
+
 def shacl(g: Graph, label: str) -> dict:
     """파일럿 그래프 SHACL 검증.
 
@@ -773,8 +835,12 @@ def shacl(g: Graph, label: str) -> dict:
         g, shacl_graph=sh, ont_graph=ont_for_shacl(ont),
         inference="rdfs", advanced=True)
     (OUT / f"shacl_{label}.txt").write_text(rtext, encoding="utf-8")
-    n_viol = rtext.count("Constraint Violation")
-    return {"conforms": bool(conforms), "violations": n_viol}
+    # 적합 판정은 Violation 단위. 지정 문언 부재는 경고로 보고하되 적합을
+    # 깨지 않는다(원문이 문언을 싣지 않는 소스 예외, 6차 재심 필수 3).
+    from rdflib.namespace import SH as _SH
+    n_viol = sum(1 for _ in rgraph.subjects(_SH.resultSeverity, _SH.Violation))
+    n_warn = sum(1 for _ in rgraph.subjects(_SH.resultSeverity, _SH.Warning))
+    return {"conforms": n_viol == 0, "violations": n_viol, "warnings": n_warn}
 
 if __name__ == "__main__":
     # 디렉터리 존재가 아니라 필수 입력 파일로 판정한다. 기탁에는 사례 파일

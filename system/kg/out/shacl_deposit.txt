@@ -1,2 +1,9 @@
 Validation Report
-Conforms: True
+Conforms: False
+Results (1):
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:message Literal("지정 문언 부재(소스가 문언을 싣지 않는 예외는 문서화).", lang=ko) ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:name Literal("designationWording", lang=ko) ; sh:path intl:designationWording ; sh:severity sh:Warning ]
+	Focus Node: kg:ctrlitem%3AEC%3AUS-BIS%3A2020-12-18%3A848620
+	Result Path: intl:designationWording
+	Message: 지정 문언 부재(소스가 문언을 싣지 않는 예외는 문서화).

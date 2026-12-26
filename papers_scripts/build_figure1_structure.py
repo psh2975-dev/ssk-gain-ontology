@@ -123,10 +123,25 @@ def main() -> int:
         box(ax, XC, y, label_en(g, rel), w=0.2, h=0.05, fs=8.2)
         box(ax, XI, y, local(dom), fs=7.7)
         arrow(ax, (XI + 0.118, y), (XC - 0.1, y))
+        if rmods == {"intl"}:
+            # 방안 B: restricts 의 치역이 intl:ControlledItem 이 됐다. 지정 품목
+            # 상자를 관계 아래에 두고, 경제적 의미(HS 근사)는 점선으로 core 의
+            # Product 에 내린다. 끝점이 한 모듈에 있어도 타 도메인 사실(무역
+            # 집계)이 근사를 결정하므로 점선 규약은 동일하다.
+            n_within += 1
+            iy = y - 0.078
+            box(ax, XC, iy, local(rngs[0]) + " (intl)", w=0.2, h=0.05, fs=7.4)
+            arrow(ax, (XC, y - 0.026), (XC, iy + 0.028))
+            arrow(ax, (XC, iy - 0.026), (XC, CORE_Y + 0.032), dashed=True)
+            ax.text(XC + 0.012, (iy + CORE_Y) / 2 + 0.02, "approximatedByHSCode",
+                    ha="left", va="center", fontsize=6.8, style="italic",
+                    color=GREY,
+                    bbox=dict(boxstyle="round,pad=0.15", facecolor="white",
+                              edgecolor="none"), zorder=6)
+            continue
         n_cross += 1
         if rmods == {"core"}:
-            # 치역이 공유 상위 계층이면 바로 아래로 내린다. Product 를 중앙에 두어
-            # 수직 낙하가 다른 상자를 관통하지 않게 했다.
+            # 치역이 공유 상위 계층이면 바로 아래로 내린다.
             arrow(ax, (XC, y - 0.026), (XC, CORE_Y + 0.032))
         else:
             lab = " / ".join(local(r) for r in rngs)

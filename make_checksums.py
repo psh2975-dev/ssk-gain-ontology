@@ -24,7 +24,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "SHA256SUMS"
-EXCLUDE_DIRS = {"__pycache__", ".git", ".ipynb_checkpoints"}
+# 실행 환경이 배포 루트 안에 만드는 산출물은 매니페스트 대상이 아니다.
+# 의존성을 패키지 안에 설치하는 것은 흔한 재현 절차이므로, 그때 검증이
+# 실패하면 "한 번에 모두 검증" 주장이 사용 환경에 따라 무너진다.
+EXCLUDE_DIRS = {"__pycache__", ".git", ".ipynb_checkpoints",
+                ".venv", "venv", "env", ".env", ".tox", ".pytest_cache",
+                ".mypy_cache", ".ruff_cache", "node_modules", ".idea", ".vscode"}
 EXCLUDE_NAMES = {"SHA256SUMS", ".DS_Store", "Thumbs.db"}
 
 

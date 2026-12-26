@@ -1,3 +1,4 @@
+@prefix bridge: <https://w3id.org/ssk-gain/ontology/bridge#> .
 @prefix core: <https://w3id.org/ssk-gain/ontology/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix intl: <https://w3id.org/ssk-gain/ontology/intl#> .
@@ -16,6 +17,15 @@ intl:acquired a owl:ObjectProperty ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range core:Organization .
 
+intl:approximatedByHSCode a owl:ObjectProperty ;
+    rdfs:label "approximatedByHSCode"@en,
+        "HS근사"@ko ;
+    rdfs:comment "The HS commodity group by which a controlled item is approximated in trade statistics. One item may be approximated by several groups, and a group is a broader aggregation unit than the designation wording."@en,
+        "통제 대상 품목이 무역 통계에서 근사되는 HS 품목군. 하나의 품목이 여러 품목군에 근사될 수 있고, 품목군은 지정 문언보다 넓은 집계 단위다."@ko ;
+    rdfs:domain intl:ControlledItem ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:range core:Product .
+
 intl:bansTechTransferTo a owl:ObjectProperty ;
     rdfs:label "bansTechTransferTo"@en,
         "기술이전금지대상"@ko ;
@@ -31,6 +41,24 @@ intl:controlScope a owl:DatatypeProperty ;
     rdfs:comment "Scope of an export control (product families, countries and similar)."@en,
         "수출통제 범위(품목군·국가 등)."@ko ;
     rdfs:domain intl:ExportControl ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:range xsd:string .
+
+intl:designationWording a owl:DatatypeProperty ;
+    rdfs:label "designationWording"@en,
+        "지정문언"@ko ;
+    rdfs:comment "The designation wording by which the issuing control document specifies the item; the second half of the identity criterion. Items whose source ships no wording leave it absent, reported at warning level by shape validation (documented exception)."@en,
+        "발령 통제 문서가 품목을 특정하는 지정 문언. 동일성 기준의 후반부다. 원문이 문언을 싣지 않은 항목은 부재로 두며 형태 검증이 경고 수준으로 보고한다(예외 문서화)."@ko ;
+    rdfs:domain intl:ControlledItem ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:range xsd:string .
+
+intl:eccn a owl:DatatypeProperty ;
+    rdfs:label "eccn"@en,
+        "ECCN"@ko ;
+    rdfs:comment "Export Control Classification Number (ECCN). A control classification distinct from HS, so it is a property of the designated item, not an identifier axis of the commodity group (core:Product)."@en,
+        "수출통제 분류번호(ECCN). HS 와 별개인 통제 분류 체계이므로 지정 품목의 속성이다. 품목군(core:Product)의 식별자 축이 아니다."@ko ;
+    rdfs:domain intl:ControlledItem ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range xsd:string .
 
@@ -55,8 +83,8 @@ intl:eventDate a owl:DatatypeProperty ;
 intl:exportControlledBy a owl:ObjectProperty ;
     rdfs:label "exportControlledBy"@en,
         "수출통제대상"@ko ;
-    rdfs:comment "The product is subject to an export control measure."@en,
-        "품목이 수출통제 조치의 대상임."@ko ;
+    rdfs:comment "The commodity group falls within the approximated scope of a control (an HS-level aggregate statement). The direct object at designation level is expressed by ControlledItem and restricts."@en,
+        "품목군이 통제의 근사 범위에 든다(HS 수준 집계 서술). 지정 문언 수준의 직접 대상은 ControlledItem 과 restricts 가 표현한다."@ko ;
     rdfs:domain core:Product ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range intl:ExportControl .
@@ -105,6 +133,16 @@ intl:incorporatedIn a owl:ObjectProperty ;
     rdfs:domain core:Organization ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range core:Country .
+
+intl:isRestrictedBy a owl:ObjectProperty ;
+    rdfs:label "isRestrictedBy"@en,
+        "제한받음"@ko ;
+    rdfs:comment "Explicit link from a designated item to the export control restricting it. Inverse of bridge:restricts, emitted at materialisation so that shape validation can count it under the open-world assumption."@en,
+        "지정 품목이 어느 수출통제로 제한되는지의 명시 연결. bridge:restricts 의 역관계이며, 개방세계에서 형태 검증이 셀 수 있도록 실체화 시 함께 발행한다."@ko ;
+    rdfs:domain intl:ControlledItem ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:range intl:ExportControl ;
+    owl:inverseOf bridge:restricts .
 
 intl:jointVentureWith a owl:ObjectProperty,
         owl:SymmetricProperty ;
@@ -312,14 +350,6 @@ intl:SanctionedEntity a owl:Class ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:subClassOf core:Organization .
 
-intl:ExportControl a owl:Class ;
-    rdfs:label "ExportControl"@en,
-        "수출통제"@ko ;
-    rdfs:comment "Export control measure (BIS rules, China dual-use rules, the 2019 Japanese export controls). Subject of restricts."@en,
-        "수출통제 조치(BIS·중국 양용물품·일본 수출규제). restricts 의 주체."@ko ;
-    rdfs:isDefinedBy ssk:intl ;
-    rdfs:subClassOf core:Policy .
-
 intl:OwnershipAssertion a owl:Class ;
     rdfs:label "OwnershipAssertion"@en,
         "소유관계진술"@ko ;
@@ -336,6 +366,22 @@ intl:SanctionListing a owl:Class ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:subClassOf core:Entity .
 
+intl:ControlledItem a owl:Class ;
+    rdfs:label "ControlledItem"@en,
+        "통제대상품목"@ko ;
+    rdfs:comment "Kind of item designated by an export control (material, equipment or technology). Identity criterion: the issuing control together with its designation wording. Connection to trade statistics is by approximation to HS commodity groups via approximatedByHSCode."@en,
+        "수출통제가 지정하는 통제 대상 품목의 종류(물질·장비·기술). 동일성 기준은 발령 통제와 그 지정 문언이다. 무역 통계와의 연결은 approximatedByHSCode 로 HS 품목군에 근사한다."@ko ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:subClassOf core:Entity .
+
+intl:ExportControl a owl:Class ;
+    rdfs:label "ExportControl"@en,
+        "수출통제"@ko ;
+    rdfs:comment "Export control measure (BIS rules, China dual-use rules, the 2019 Japanese export controls). Subject of restricts."@en,
+        "수출통제 조치(BIS·중국 양용물품·일본 수출규제). restricts 의 주체."@ko ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:subClassOf core:Policy .
+
 intl:Sanction a owl:Class ;
     rdfs:label "Sanction"@en,
         "제재"@ko ;
@@ -347,5 +393,5 @@ intl:Sanction a owl:Class ;
 ssk:intl a owl:Ontology ;
     dcterms:title "SSK 온톨로지: intl 모듈 (국제관계)"@ko ;
     owl:imports ssk:core ;
-    owl:versionInfo "0.1.9" .
+    owl:versionInfo "0.1.13" .
 

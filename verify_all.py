@@ -35,11 +35,12 @@ CHILD_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 STEPS = [
     ("Regenerate ontology      build_ontology",    "system/ontology", "build_ontology.py",     False),
     ("Regenerate shapes        build_shapes",      "system/ontology", "build_shapes.py",       False),
-    ("Validation, 11 checks     validate",          "system/ontology", "validate.py",           False),
+    ("Validation, 12 checks     validate",          "system/ontology", "validate.py",           False),
     ("Structural metrics       ontology_metrics",  "system/ontology", "ontology_metrics.py",   False),
     ("Vocabulary traceability  traceability_audit","system/ontology", "traceability_audit.py", False),
     ("OntoClean meta-property  ontoclean_audit", "system/ontology", "ontoclean_audit.py", False),
     ("Third-party reuse demo   reuse_demo",        "system/kg",       "reuse_demo.py",         False),
+    ("CQ template vocabulary  check_cq_template_vocab", "system/kg",  "check_cq_template_vocab.py", False),
     ("Materialise graphs       materialize_pilot_kg", "system/kg",    "materialize_pilot_kg.py", True),
     ("Competency question runs run_cq_queries",    "system/kg",       "run_cq_queries.py",     True),
     # 마지막에 둔다: 위의 재생성 단계들이 실제로 아카이브된 바이트를 재현했는지를

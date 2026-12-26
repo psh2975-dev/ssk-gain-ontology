@@ -29,8 +29,9 @@
     "intl.ttl",
     "core.ttl"
    ],
-   "schema_triples": 666,
+   "schema_triples": 698,
    "intl_named_classes": [
+    "ControlledItem",
     "ExportControl",
     "FinancialSanction",
     "GeopoliticalEvent",

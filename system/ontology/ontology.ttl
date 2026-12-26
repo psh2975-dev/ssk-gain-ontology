@@ -31,7 +31,7 @@
         ssk:core,
         ssk:gvc,
         ssk:intl ;
-    owl:versionInfo "0.1.9" .
+    owl:versionInfo "0.1.13" .
 
 bridge:affects a owl:ObjectProperty ;
     rdfs:label "affects"@en,
@@ -105,16 +105,6 @@ bridge:magnitude a owl:DatatypeProperty ;
         "disrupts 의 영향 크기."@ko ;
     rdfs:isDefinedBy ssk:bridge ;
     rdfs:range xsd:decimal .
-
-bridge:restricts a owl:ObjectProperty ;
-    rdfs:label "restricts"@en,
-        "제한함"@ko ;
-    rdfs:comment "An export control restricts a product. Rule of thumb: overlap between the policy's HS scope and the product's HS code implies control."@en,
-        "수출통제가 품목을 제한한다. 판정 규칙: 정책의 HS 범위와 품목 HS 가 겹치면 통제 대상이다."@ko ;
-    rdfs:domain intl:ExportControl ;
-    rdfs:isDefinedBy ssk:bridge ;
-    rdfs:range core:Product ;
-    rdfs:subPropertyOf bridge:bridgeRelation .
 
 bridge:riskScore a owl:DatatypeProperty ;
     rdfs:label "riskScore"@en,
@@ -235,15 +225,6 @@ core:declaresCoverage a owl:ObjectProperty ;
     rdfs:domain core:Entity ;
     rdfs:isDefinedBy ssk:core ;
     rdfs:range core:SourceCoverage .
-
-core:eccn a owl:DatatypeProperty ;
-    rdfs:label "eccn"@en,
-        "ECCN"@ko ;
-    rdfs:comment "Export Control Classification Number (ECCN); control-side fallback identifier for HS."@en,
-        "수출통제 분류번호(ECCN). HS의 통제 측 fallback 식별자."@ko ;
-    rdfs:domain core:Product ;
-    rdfs:isDefinedBy ssk:core ;
-    rdfs:range xsd:string .
 
 core:endYear a owl:DatatypeProperty ;
     rdfs:label "endYear"@en,
@@ -641,6 +622,15 @@ intl:acquired a owl:ObjectProperty ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range core:Organization .
 
+intl:approximatedByHSCode a owl:ObjectProperty ;
+    rdfs:label "approximatedByHSCode"@en,
+        "HS근사"@ko ;
+    rdfs:comment "The HS commodity group by which a controlled item is approximated in trade statistics. One item may be approximated by several groups, and a group is a broader aggregation unit than the designation wording."@en,
+        "통제 대상 품목이 무역 통계에서 근사되는 HS 품목군. 하나의 품목이 여러 품목군에 근사될 수 있고, 품목군은 지정 문언보다 넓은 집계 단위다."@ko ;
+    rdfs:domain intl:ControlledItem ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:range core:Product .
+
 intl:bansTechTransferTo a owl:ObjectProperty ;
     rdfs:label "bansTechTransferTo"@en,
         "기술이전금지대상"@ko ;
@@ -656,6 +646,24 @@ intl:controlScope a owl:DatatypeProperty ;
     rdfs:comment "Scope of an export control (product families, countries and similar)."@en,
         "수출통제 범위(품목군·국가 등)."@ko ;
     rdfs:domain intl:ExportControl ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:range xsd:string .
+
+intl:designationWording a owl:DatatypeProperty ;
+    rdfs:label "designationWording"@en,
+        "지정문언"@ko ;
+    rdfs:comment "The designation wording by which the issuing control document specifies the item; the second half of the identity criterion. Items whose source ships no wording leave it absent, reported at warning level by shape validation (documented exception)."@en,
+        "발령 통제 문서가 품목을 특정하는 지정 문언. 동일성 기준의 후반부다. 원문이 문언을 싣지 않은 항목은 부재로 두며 형태 검증이 경고 수준으로 보고한다(예외 문서화)."@ko ;
+    rdfs:domain intl:ControlledItem ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:range xsd:string .
+
+intl:eccn a owl:DatatypeProperty ;
+    rdfs:label "eccn"@en,
+        "ECCN"@ko ;
+    rdfs:comment "Export Control Classification Number (ECCN). A control classification distinct from HS, so it is a property of the designated item, not an identifier axis of the commodity group (core:Product)."@en,
+        "수출통제 분류번호(ECCN). HS 와 별개인 통제 분류 체계이므로 지정 품목의 속성이다. 품목군(core:Product)의 식별자 축이 아니다."@ko ;
+    rdfs:domain intl:ControlledItem ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range xsd:string .
 
@@ -680,8 +688,8 @@ intl:eventDate a owl:DatatypeProperty ;
 intl:exportControlledBy a owl:ObjectProperty ;
     rdfs:label "exportControlledBy"@en,
         "수출통제대상"@ko ;
-    rdfs:comment "The product is subject to an export control measure."@en,
-        "품목이 수출통제 조치의 대상임."@ko ;
+    rdfs:comment "The commodity group falls within the approximated scope of a control (an HS-level aggregate statement). The direct object at designation level is expressed by ControlledItem and restricts."@en,
+        "품목군이 통제의 근사 범위에 든다(HS 수준 집계 서술). 지정 문언 수준의 직접 대상은 ControlledItem 과 restricts 가 표현한다."@ko ;
     rdfs:domain core:Product ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range intl:ExportControl .
@@ -730,6 +738,16 @@ intl:incorporatedIn a owl:ObjectProperty ;
     rdfs:domain core:Organization ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range core:Country .
+
+intl:isRestrictedBy a owl:ObjectProperty ;
+    rdfs:label "isRestrictedBy"@en,
+        "제한받음"@ko ;
+    rdfs:comment "Explicit link from a designated item to the export control restricting it. Inverse of bridge:restricts, emitted at materialisation so that shape validation can count it under the open-world assumption."@en,
+        "지정 품목이 어느 수출통제로 제한되는지의 명시 연결. bridge:restricts 의 역관계이며, 개방세계에서 형태 검증이 셀 수 있도록 실체화 시 함께 발행한다."@ko ;
+    rdfs:domain intl:ControlledItem ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:range intl:ExportControl ;
+    owl:inverseOf bridge:restricts .
 
 intl:jointVentureWith a owl:ObjectProperty,
         owl:SymmetricProperty ;
@@ -871,6 +889,16 @@ intl:underSanction a owl:ObjectProperty ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:range [ a owl:Class ;
             owl:unionOf ( intl:Sanction intl:ExportControl ) ] .
+
+bridge:restricts a owl:ObjectProperty ;
+    rdfs:label "restricts"@en,
+        "제한함"@ko ;
+    rdfs:comment "An export control restricts a designated item. Decision rule: an item is controlled when the control designation wording specifies it; the connection to trade statistics follows approximatedByHSCode."@en,
+        "수출통제가 지정 품목을 제한한다. 판정 규칙: 통제의 지정 문언이 품목을 특정하면 통제 대상이며, 무역 통계 연결은 approximatedByHSCode 를 따른다."@ko ;
+    rdfs:domain intl:ExportControl ;
+    rdfs:isDefinedBy ssk:bridge ;
+    rdfs:range intl:ControlledItem ;
+    rdfs:subPropertyOf bridge:bridgeRelation .
 
 core:Location a owl:Class ;
     rdfs:label "Location"@en,
@@ -1052,6 +1080,21 @@ gvc:supplies a owl:ObjectProperty ;
     rdfs:isDefinedBy ssk:gvc ;
     rdfs:range gvc:Company .
 
+bridge:bridgeRelation a owl:ObjectProperty ;
+    rdfs:label "bridgeRelation"@en,
+        "교차관계"@ko ;
+    rdfs:comment "Common superproperty of the cross-domain relations between the international relations and supply chain domains."@en,
+        "국제관계↔GVC 교차도메인 관계의 공통 상위 속성."@ko ;
+    rdfs:isDefinedBy ssk:bridge .
+
+intl:ControlledItem a owl:Class ;
+    rdfs:label "ControlledItem"@en,
+        "통제대상품목"@ko ;
+    rdfs:comment "Kind of item designated by an export control (material, equipment or technology). Identity criterion: the issuing control together with its designation wording. Connection to trade statistics is by approximation to HS commodity groups via approximatedByHSCode."@en,
+        "수출통제가 지정하는 통제 대상 품목의 종류(물질·장비·기술). 동일성 기준은 발령 통제와 그 지정 문언이다. 무역 통계와의 연결은 approximatedByHSCode 로 HS 품목군에 근사한다."@ko ;
+    rdfs:isDefinedBy ssk:intl ;
+    rdfs:subClassOf core:Entity .
+
 intl:ExportControl a owl:Class ;
     rdfs:label "ExportControl"@en,
         "수출통제"@ko ;
@@ -1059,13 +1102,6 @@ intl:ExportControl a owl:Class ;
         "수출통제 조치(BIS·중국 양용물품·일본 수출규제). restricts 의 주체."@ko ;
     rdfs:isDefinedBy ssk:intl ;
     rdfs:subClassOf core:Policy .
-
-bridge:bridgeRelation a owl:ObjectProperty ;
-    rdfs:label "bridgeRelation"@en,
-        "교차관계"@ko ;
-    rdfs:comment "Common superproperty of the cross-domain relations between the international relations and supply chain domains."@en,
-        "국제관계↔GVC 교차도메인 관계의 공통 상위 속성."@ko ;
-    rdfs:isDefinedBy ssk:bridge .
 
 core:Policy a owl:Class ;
     rdfs:label "Policy"@en,
@@ -1110,7 +1146,7 @@ ssk:bridge a owl:Ontology ;
         "국제관계 도메인과 공급사슬 도메인을 잇는 유일한 통로. 다섯 교차관계(affects·disrupts·restricts·circumvents·exposes)가 각각 제약된 정의역·치역을 가지며, 이 모듈은 명명 클래스를 두지 않는다."@ko ;
     owl:imports ssk:gvc,
         ssk:intl ;
-    owl:versionInfo "0.1.9" .
+    owl:versionInfo "0.1.13" .
 
 gvc:Company a owl:Class ;
     rdfs:label "Company"@en,
@@ -1123,8 +1159,8 @@ gvc:Company a owl:Class ;
 core:Product a owl:Class ;
     rdfs:label "Product"@en,
         "품목"@ko ;
-    rdfs:comment "Product subject to trade or control. Canonical identifier: HS code (six digits), ECCN as fallback."@en,
-        "교역·통제 대상 품목. canonical_id = HS code(6자리), fallback ECCN."@ko ;
+    rdfs:comment "HS six-digit commodity group in trade statistics (a nomenclature position). Canonical identifier: HS code (six digits). Not the direct object of a legal control; designated items are expressed by intl:ControlledItem."@en,
+        "무역 통계의 HS 6단위 품목군(상품 분류 위치). canonical_id = HS code(6자리). 법적 통제의 직접 대상이 아니며, 지정 품목은 intl:ControlledItem 이 표현한다."@ko ;
     rdfs:isDefinedBy ssk:core ;
     rdfs:subClassOf core:Entity .
 
@@ -1150,17 +1186,17 @@ core:Organization a owl:Class ;
 ssk:gvc a owl:Ontology ;
     dcterms:title "SSK 온톨로지: gvc 모듈 (반도체 소부장 GVC)"@ko ;
     owl:imports ssk:core ;
-    owl:versionInfo "0.1.9" .
-
-ssk:intl a owl:Ontology ;
-    dcterms:title "SSK 온톨로지: intl 모듈 (국제관계)"@ko ;
-    owl:imports ssk:core ;
-    owl:versionInfo "0.1.9" .
+    owl:versionInfo "0.1.13" .
 
 ssk:core a owl:Ontology ;
     dcterms:created "2026-08-04"^^xsd:date ;
     dcterms:title "SSK 온톨로지: core 모듈 (공유 상위·LEI·시공간)"@ko ;
-    owl:versionInfo "0.1.9" .
+    owl:versionInfo "0.1.13" .
+
+ssk:intl a owl:Ontology ;
+    dcterms:title "SSK 온톨로지: intl 모듈 (국제관계)"@ko ;
+    owl:imports ssk:core ;
+    owl:versionInfo "0.1.13" .
 
 _:n0002 rdf:first core:Event ;
     rdf:rest ( core:Policy ) .

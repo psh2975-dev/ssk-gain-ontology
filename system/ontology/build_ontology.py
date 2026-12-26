@@ -48,7 +48,7 @@ TIME = Namespace("http://www.w3.org/2006/time#")   # OWL-Time 재사용
 PROV = Namespace("http://www.w3.org/ns/prov#")     # PROV-O 재사용
 ORG = Namespace("http://www.w3.org/ns/org#")       # W3C Org 재사용
 
-VERSION = "0.1.9"   # 2026-08-04: 게재 전 정정 — README 실행 안내 수치, 재현 문면 동등화(공리 불변)
+VERSION = "0.1.13"   # 2026-08-04: 게재 전 정정 — README 실행 안내 수치, 재현 문면 동등화(공리 불변)
 # 릴리스 날짜는 고정한다. 실행일을 쓰면 재생성물이 날마다 달라져
 # 체크섬으로 기탁물을 검증할 수 없다.
 TODAY = "2026-08-04"
@@ -208,7 +208,8 @@ def build_core(g: Graph):
     Country = cls(g, CORE.Country, "국가", "Country", Entity,
                   "주권국가. canonical_id = ISO 3166-1 alpha-3.", d)
     Product = cls(g, CORE.Product, "품목", "Product", Entity,
-                  "교역·통제 대상 품목. canonical_id = HS code(6자리), fallback ECCN.", d)
+                  "무역 통계의 HS 6단위 품목군(상품 분류 위치). canonical_id = HS code(6자리). "
+                  "법적 통제의 직접 대상이 아니며, 지정 품목은 intl:ControlledItem 이 표현한다.", d)
     Event = cls(g, CORE.Event, "사건", "Event", Entity,
                 "시점·기간을 갖는 사건. 국제관계 모듈이 GeopoliticalEvent로 세분.", d)
     Policy = cls(g, CORE.Policy, "정책", "Policy", Entity,
@@ -258,8 +259,6 @@ def build_core(g: Graph):
     data_prop(g, CORE.hsCode, "HS코드", "hsCode", Product, XSD.string,
               "WCO HS code. 품목 canonical_id(6자리), 정밀은 HS10.",
               defined_by=d, functional=True)
-    data_prop(g, CORE.eccn, "ECCN", "eccn", Product, XSD.string,
-              "수출통제 분류번호(ECCN). HS의 통제 측 fallback 식별자.", defined_by=d)
     data_prop(g, CORE.wikidataQID, "Wikidata QID", "wikidataQID", Entity, XSD.string,
               "Wikidata QID. LEI 미매칭 시 기업 fallback 식별자.", defined_by=d)
     data_prop(g, CORE.canonicalId, "정규식별자", "canonicalId", Entity, XSD.string,
@@ -430,7 +429,8 @@ def build_intl(g: Graph):
     # 제재 어휘
     obj_prop(g, INTL.exportControlledBy, "수출통제대상", "exportControlledBy",
              CORE.Product, INTL.ExportControl,
-             "품목이 수출통제 조치의 대상임.", defined_by=d)
+             "품목군이 통제의 근사 범위에 든다(HS 수준 집계 서술). 지정 문언 수준의 "
+             "직접 대상은 ControlledItem 과 restricts 가 표현한다.", defined_by=d)
     obj_prop(g, INTL.financiallySanctions, "금융제재함", "financiallySanctions",
              INTL.FinancialSanction, CORE.Organization,
              "금융제재가 조직을 대상으로 함.", defined_by=d)
@@ -443,6 +443,38 @@ def build_intl(g: Graph):
     obj_prop(g, INTL.listsEntity, "제재등재", "listsEntity",
              INTL.Sanction, INTL.SanctionedEntity,
              "제재 조치가 제재대상을 등재함.", defined_by=d)
+
+    # 통제 대상 품목(방안 B, 2026-08-05): 수출통제가 지정하는 품목 종류를 HS
+    # 품목군과 분리한다. HS 6단위는 상품 분류군이지 통제 지정 그 자체가 아니므로,
+    # 법적 통제의 직접 대상(ControlledItem)과 무역 통계의 집계 단위(Product)를
+    # 나누고 둘 사이를 approximatedByHSCode 근사 관계로 잇는다.
+    cls(g, INTL.ControlledItem, "통제대상품목", "ControlledItem", CORE.Entity,
+        "수출통제가 지정하는 통제 대상 품목의 종류(물질·장비·기술). 동일성 기준은 "
+        "발령 통제와 그 지정 문언이다. 무역 통계와의 연결은 approximatedByHSCode 로 "
+        "HS 품목군에 근사한다.", d)
+    obj_prop(g, INTL.approximatedByHSCode, "HS근사", "approximatedByHSCode",
+             INTL.ControlledItem, CORE.Product,
+             "통제 대상 품목이 무역 통계에서 근사되는 HS 품목군. 하나의 품목이 여러 "
+             "품목군에 근사될 수 있고, 품목군은 지정 문언보다 넓은 집계 단위다.",
+             defined_by=d)
+
+    # 6차 재심 필수 2·3(2026-08-05): 지정 문언·발령 통제 연결·통제 분류를
+    # ControlledItem 쪽에서 기계 확인 가능하게 한다. ECCN 은 HS 와 다른 통제
+    # 분류 체계이므로 Product 의 식별자 축이 아니라 지정 품목의 분류로 옮긴다.
+    data_prop(g, INTL.designationWording, "지정문언", "designationWording",
+              INTL.ControlledItem, XSD.string,
+              "발령 통제 문서가 품목을 특정하는 지정 문언. 동일성 기준의 후반부다. "
+              "원문이 문언을 싣지 않은 항목은 부재로 두며 형태 검증이 경고 수준으로 "
+              "보고한다(예외 문서화).", defined_by=d)
+    isRestrictedBy = obj_prop(g, INTL.isRestrictedBy, "제한받음", "isRestrictedBy",
+             INTL.ControlledItem, INTL.ExportControl,
+             "지정 품목이 어느 수출통제로 제한되는지의 명시 연결. bridge:restricts 의 "
+             "역관계이며, 개방세계에서 형태 검증이 셀 수 있도록 실체화 시 함께 "
+             "발행한다.", defined_by=d)
+    g.add((INTL.isRestrictedBy, OWL.inverseOf, BR.restricts))
+    data_prop(g, INTL.eccn, "ECCN", "eccn", INTL.ControlledItem, XSD.string,
+              "수출통제 분류번호(ECCN). HS 와 별개인 통제 분류 체계이므로 지정 품목의 "
+              "속성이다. 품목군(core:Product)의 식별자 축이 아니다.", defined_by=d)
 
     # SanctionListing 연결
     obj_prop(g, INTL.listedOrganization, "등재조직", "listedOrganization",
@@ -712,11 +744,16 @@ def build_bridge(g: Graph):
              "판정 규칙: 사건 관련국과 교역국이 겹치면 영향 후보이며 시차를 적용한다.",
              parent=bridgeRel, defined_by=d)
 
-    # restricts : ExportControl -> Product | scope, date
+    # restricts : ExportControl -> ControlledItem | scope, date
+    #   방안 B(2026-08-05): 법적 통제의 직접 대상은 지정 품목이며, HS 품목군은
+    #   approximatedByHSCode 를 거친 근사 집계 단위다. 정의역·치역이 모두 intl 에
+    #   있어도 교차도메인 관계다. 경제적 의미(무역 통계 연결)가 근사 관계를 통해
+    #   다른 도메인에서 결정되기 때문이다(circumvents·exposes 와 같은 유형).
     obj_prop(g, BR.restricts, "제한함", "restricts",
-             INTL.ExportControl, CORE.Product,
-             "수출통제가 품목을 제한한다. "
-             "판정 규칙: 정책의 HS 범위와 품목 HS 가 겹치면 통제 대상이다.",
+             INTL.ExportControl, INTL.ControlledItem,
+             "수출통제가 지정 품목을 제한한다. "
+             "판정 규칙: 통제의 지정 문언이 품목을 특정하면 통제 대상이며, 무역 "
+             "통계 연결은 approximatedByHSCode 를 따른다.",
              parent=bridgeRel, defined_by=d)
 
     # circumvents : OwnershipPath -> Sanction | hops, suspicion

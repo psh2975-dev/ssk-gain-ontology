@@ -14,7 +14,7 @@
 ssk:shapes a owl:Ontology ;
     dcterms:created "2026-08-01"^^xsd:date ;
     dcterms:title "SSK 온톨로지 SHACL 제약(shapes)"@ko ;
-    owl:versionInfo "0.1.9" .
+    owl:versionInfo "0.1.13" .
 
 shapes:AffectsShape a sh:NodeShape ;
     rdfs:label "affects 제약"@ko ;
@@ -62,6 +62,27 @@ shapes:CircumventsShape a sh:NodeShape ;
             sh:path bridge:suspicion ;
             sh:severity sh:Violation ] ;
     sh:targetClass intl:OwnershipPath .
+
+shapes:ControlledItemShape a sh:NodeShape ;
+    rdfs:label "ControlledItem 제약"@ko ;
+    sh:property [ sh:class core:Product ;
+            sh:message "지정 품목은 HS 품목군 근사를 1개 이상 가져야 한다."@ko ;
+            sh:minCount 1 ;
+            sh:name "approximatedByHSCode"@ko ;
+            sh:path intl:approximatedByHSCode ;
+            sh:severity sh:Violation ],
+        [ sh:class intl:ExportControl ;
+            sh:message "지정 품목은 발령 수출통제 연결을 1개 이상 가져야 한다."@ko ;
+            sh:minCount 1 ;
+            sh:name "isRestrictedBy"@ko ;
+            sh:path intl:isRestrictedBy ;
+            sh:severity sh:Violation ],
+        [ sh:message "지정 문언 부재(소스가 문언을 싣지 않는 예외는 문서화)."@ko ;
+            sh:minCount 1 ;
+            sh:name "designationWording"@ko ;
+            sh:path intl:designationWording ;
+            sh:severity sh:Warning ] ;
+    sh:targetClass intl:ControlledItem .
 
 shapes:CountryShape a sh:NodeShape ;
     rdfs:label "국가 형태"@ko ;
@@ -296,9 +317,8 @@ shapes:ProductShape a sh:NodeShape ;
 
 shapes:RestrictsShape a sh:NodeShape ;
     rdfs:label "restricts 제약"@ko ;
-    sh:property [ sh:class core:Product ;
-            sh:message "Range of restricts must be Product."@en,
-                "restricts 의 range 는 Product."@ko ;
+    sh:property [ sh:class intl:ControlledItem ;
+            sh:message "restricts 의 range 는 ControlledItem."@ko ;
             sh:name "restricts"@ko ;
             sh:path bridge:restricts ;
             sh:severity sh:Violation ] ;

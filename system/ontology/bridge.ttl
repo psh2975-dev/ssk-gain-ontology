@@ -1,5 +1,4 @@
 @prefix bridge: <https://w3id.org/ssk-gain/ontology/bridge#> .
-@prefix core: <https://w3id.org/ssk-gain/ontology/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix gvc: <https://w3id.org/ssk-gain/ontology/gvc#> .
 @prefix intl: <https://w3id.org/ssk-gain/ontology/intl#> .
@@ -85,11 +84,11 @@ bridge:magnitude a owl:DatatypeProperty ;
 bridge:restricts a owl:ObjectProperty ;
     rdfs:label "restricts"@en,
         "제한함"@ko ;
-    rdfs:comment "An export control restricts a product. Rule of thumb: overlap between the policy's HS scope and the product's HS code implies control."@en,
-        "수출통제가 품목을 제한한다. 판정 규칙: 정책의 HS 범위와 품목 HS 가 겹치면 통제 대상이다."@ko ;
+    rdfs:comment "An export control restricts a designated item. Decision rule: an item is controlled when the control designation wording specifies it; the connection to trade statistics follows approximatedByHSCode."@en,
+        "수출통제가 지정 품목을 제한한다. 판정 규칙: 통제의 지정 문언이 품목을 특정하면 통제 대상이며, 무역 통계 연결은 approximatedByHSCode 를 따른다."@ko ;
     rdfs:domain intl:ExportControl ;
     rdfs:isDefinedBy ssk:bridge ;
-    rdfs:range core:Product ;
+    rdfs:range intl:ControlledItem ;
     rdfs:subPropertyOf bridge:bridgeRelation .
 
 bridge:riskScore a owl:DatatypeProperty ;
@@ -129,5 +128,5 @@ ssk:bridge a owl:Ontology ;
         "국제관계 도메인과 공급사슬 도메인을 잇는 유일한 통로. 다섯 교차관계(affects·disrupts·restricts·circumvents·exposes)가 각각 제약된 정의역·치역을 가지며, 이 모듈은 명명 클래스를 두지 않는다."@ko ;
     owl:imports ssk:gvc,
         ssk:intl ;
-    owl:versionInfo "0.1.9" .
+    owl:versionInfo "0.1.13" .
 

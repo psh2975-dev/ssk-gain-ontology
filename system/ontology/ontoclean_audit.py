@@ -68,6 +68,7 @@ DECL = {
     "core:Record":              ("rigid", True,  True,  "source dataset and stated object"),
     "core:SourceCoverage":      ("rigid", True,  True,  "source and collection window"),
     "intl:SanctionListing":     ("rigid", True,  True,  "issuing authority, programme and listed organisation"),
+    "intl:ControlledItem":      ("rigid", True,  True,  "issuing control and its designation wording"),
     "intl:OwnershipPath":       ("rigid", True,  True,  "start, end and path"),
     "intl:OwnershipAssertion":  ("rigid", True,  True,  "owner and owned organisation"),
     "gvc:TradeFlow":            ("rigid", True,  True,  "origin, destination, product and year"),

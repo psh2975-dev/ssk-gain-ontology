@@ -1,0 +1,135 @@
+{
+ "ontology": "ontology.ttl",
+ "templates": [
+  {
+   "cq": "CQ9",
+   "terms_used": [
+    "gvc:Dependency",
+    "gvc:dependentActor",
+    "gvc:dependsOnSupplier",
+    "gvc:hhi"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  },
+  {
+   "cq": "CQ10",
+   "terms_used": [
+    "gvc:SupplyEdge",
+    "gvc:supplier",
+    "gvc:customer",
+    "bridge:affects",
+    "intl:SanctionedEntity"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  },
+  {
+   "cq": "CQ11",
+   "terms_used": [
+    "gvc:producesProduct",
+    "gvc:marketShare"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  },
+  {
+   "cq": "CQ12",
+   "terms_used": [
+    "intl:GeopoliticalEvent",
+    "core:associatedWith",
+    "bridge:disrupts",
+    "intl:listsEntity",
+    "bridge:affects"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  },
+  {
+   "cq": "CQ13",
+   "terms_used": [
+    "gvc:reroutedSupplies",
+    "intl:headquarteredIn",
+    "gvc:TradeFlow",
+    "gvc:flowOrigin",
+    "gvc:tradeValueUSD"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  },
+  {
+   "cq": "CQ14",
+   "terms_used": [
+    "core:Policy",
+    "intl:ExportControl",
+    "intl:Sanction",
+    "intl:FinancialSanction",
+    "intl:TechTransferBan",
+    "intl:InvestmentRestriction",
+    "intl:TradeMeasure",
+    "core:validFrom",
+    "core:validTo",
+    "intl:sanctionDate"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  },
+  {
+   "cq": "CQ15",
+   "terms_used": [
+    "intl:Sanction",
+    "intl:sanctionDate"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  },
+  {
+   "cq": "CQ16",
+   "terms_used": [
+    "bridge:disrupts",
+    "bridge:magnitude",
+    "bridge:lag",
+    "gvc:flowOrigin",
+    "intl:headquarteredIn",
+    "gvc:reroutedSupplies"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  },
+  {
+   "cq": "CQ17",
+   "terms_used": [
+    "gvc:PriceIndex",
+    "gvc:priceOf",
+    "gvc:indexValue",
+    "core:validFrom"
+   ],
+   "undefined": [],
+   "unbound_optionals": [],
+   "defined_in": "ontology.ttl (merged)",
+   "status": "ok"
+  }
+ ],
+ "defect_total": 0,
+ "self_test": {
+  "detects_fake_iri": true,
+  "detects_unbound_optional": true,
+  "no_false_positive": true
+ }
+}

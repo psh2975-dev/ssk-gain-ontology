@@ -1,27 +1,34 @@
 {
  "graph": "pilot_kg_demo.ttl",
- "triples": 10422,
+ "triples": 10437,
  "queries": {
   "CQ4_restricts": {
-   "sparql": "ExportControl -restricts-> Product",
+   "sparql": "ExportControl -restricts-> ControlledItem -approximatedByHSCode-> Product",
+   "note": "The control restricts designated items; each row also carries the HS commodity group approximating that item in trade statistics.",
    "rows": [
     {
      "control": "https://w3id.org/ssk-gain/kg/EC%3AJP%3A2019-07",
      "scope": "individual export license (three materials, to Korea)",
+     "item": "https://w3id.org/ssk-gain/kg/ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A281111",
+     "designation": "Hydrogen fluoride (designated)",
      "hsCode": "281111",
-     "product": "Hydrogen fluoride"
+     "hsGroup": "Hydrogen fluoride"
     },
     {
      "control": "https://w3id.org/ssk-gain/kg/EC%3AJP%3A2019-07",
      "scope": "individual export license (three materials, to Korea)",
+     "item": "https://w3id.org/ssk-gain/kg/ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A370790",
+     "designation": "Photoresist (designated)",
      "hsCode": "370790",
-     "product": "Photoresist"
+     "hsGroup": "Photoresist"
     },
     {
      "control": "https://w3id.org/ssk-gain/kg/EC%3AJP%3A2019-07",
      "scope": "individual export license (three materials, to Korea)",
+     "item": "https://w3id.org/ssk-gain/kg/ctrlitem%3AEC%3AJP%3A2019-07%3AHS%3A391190",
+     "designation": "Fluorinated polyimide (designated)",
      "hsCode": "391190",
-     "product": "Fluorinated polyimide"
+     "hsGroup": "Fluorinated polyimide"
     }
    ],
    "n": 3,
@@ -303,7 +310,7 @@
   },
   "CQ5_concentration_exposure": {
    "graph": "pilot_kg_deposit.ttl",
-   "sparql": "Dependency -exposes-> RiskNode (typed on the product) joined to the ExportControl that restricts it",
+   "sparql": "Dependency -exposes-> RiskNode (typed on the product) joined, via approximatedByHSCode, to the ExportControl whose designated item that product approximates",
    "note": "Partial: single-source concentration is exercised through derived exposes edges (rule stated on bridge:exposes applied to observed dependencies and documented controls; no threshold invented). The chokepoint spatial dimension is not yet joined, so the answer covers one of the two concentration senses of CQ5.",
    "rows": [
     {
@@ -323,5 +330,162 @@
    "pass": true
   }
  },
+ "cq_status": [
+  {
+   "cq": "CQ1",
+   "status": "executed but partial",
+   "graph": "pilot_kg_deposit.ttl",
+   "rows": 17,
+   "unmet": "Answered by materialising the already collected programme field as Sanction nodes. The designation date is absent from the source and is therefore not included."
+  },
+  {
+   "cq": "CQ2",
+   "status": "executed and answered",
+   "graph": "pilot_kg_demo.ttl",
+   "rows": 3,
+   "unmet": null
+  },
+  {
+   "cq": "CQ3",
+   "status": "executed but partial",
+   "graph": "pilot_kg_deposit.ttl",
+   "rows": 5,
+   "unmet": "Materialised from GLEIF Level-2 (CC0): the ownership network of five semiconductor firms. The traversal answers, but no ownership chain reaches a sanctioned node, so exposure and circumvention are not demonstrated. Partial answer."
+  },
+  {
+   "cq": "CQ4",
+   "status": "executed and answered",
+   "graph": "pilot_kg_demo.ttl",
+   "rows": 3,
+   "unmet": null
+  },
+  {
+   "cq": "CQ5",
+   "status": "executed but partial",
+   "graph": "pilot_kg_deposit.ttl",
+   "rows": 2,
+   "unmet": "Partial: single-source concentration is exercised through derived exposes edges (rule stated on bridge:exposes applied to observed dependencies and documented controls; no threshold invented). The chokepoint spatial dimension is not yet joined, so the answer covers one of the two concentration senses of CQ5."
+  },
+  {
+   "cq": "CQ6",
+   "status": "executed and answered",
+   "graph": "pilot_kg_deposit.ttl",
+   "rows": 1,
+   "unmet": null
+  },
+  {
+   "cq": "CQ7",
+   "status": "executed and answered",
+   "graph": "pilot_kg_demo.ttl",
+   "rows": 4,
+   "unmet": null
+  },
+  {
+   "cq": "CQ8",
+   "status": "executed but partial",
+   "graph": "pilot_kg_deposit.ttl",
+   "rows": 15,
+   "unmet": "Covers only sanctioned entities whose headquarters resolve. The designation date and programme dimensions are not yet materialised and remain a stated limitation."
+  },
+  {
+   "cq": "CQ9",
+   "status": "specified but untested",
+   "title": "Firm input-sourcing concentration on suppliers",
+   "template_sparql": "SELECT ?firm ?supplier ?hhi WHERE {\n  ?dep a gvc:Dependency ; gvc:dependentActor ?firm ;\n       gvc:dependsOnSupplier ?supplier .\n  OPTIONAL { ?dep gvc:hhi ?hhi }\n} ORDER BY ?firm DESC(?hhi)",
+   "required_input": "firm-level dependency records carrying dependsOnSupplier (and hhi where computed)",
+   "expected_output": "rows of (firm, supplier, concentration); sourcing concentration read off the dependency records per firm",
+   "rows_pilot_kg_deposit.ttl": 0,
+   "rows_pilot_kg_demo.ttl": 0,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  },
+  {
+   "cq": "CQ10",
+   "status": "specified but untested",
+   "title": "Downstream customer-network sanctions exposure",
+   "template_sparql": "SELECT ?firm ?customer ?sanctioned WHERE {\n  ?edge a gvc:SupplyEdge ; gvc:supplier ?firm ; gvc:customer ?customer .\n  { ?sanctioned bridge:affects ?edge } UNION { ?sanctioned bridge:affects ?customer }\n  ?sanctioned a intl:SanctionedEntity .\n}",
+   "required_input": "supply edges reified for the downstream network plus affects markings on edges or customers",
+   "expected_output": "rows of (firm, customer, sanctioned entity) along the traversal",
+   "rows_pilot_kg_deposit.ttl": 1,
+   "rows_pilot_kg_demo.ttl": 0,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  },
+  {
+   "cq": "CQ11",
+   "status": "specified but untested",
+   "title": "Alternative suppliers of a cut-off product",
+   "template_sparql": "SELECT ?product ?alt ?share WHERE {\n  ?alt gvc:producesProduct ?product .\n  OPTIONAL { ?alt gvc:marketShare ?share }\n} ORDER BY ?product DESC(?share)",
+   "required_input": "producesProduct coverage across producers with market shares",
+   "expected_output": "rows of (product, alternative producer, share)",
+   "rows_pilot_kg_deposit.ttl": 0,
+   "rows_pilot_kg_demo.ttl": 0,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  },
+  {
+   "cq": "CQ12",
+   "status": "specified but untested",
+   "title": "Event-affected policies, flows and firms",
+   "template_sparql": "SELECT ?event ?policy ?flow ?target WHERE {\n  ?event a intl:GeopoliticalEvent .\n  OPTIONAL { ?event core:associatedWith ?policy }\n  OPTIONAL { ?event bridge:disrupts ?flow }\n  OPTIONAL {\n    ?event core:associatedWith ?policy2 .\n    ?policy2 intl:listsEntity ?s .\n    ?s bridge:affects ?target .\n  }\n}",
+   "required_input": "event records joined to associated policies, disrupted flows and affected targets (production-facility locations via intl:hasProductionFacility once populated)",
+   "expected_output": "rows of (event, associated policy, disrupted flow, affected target)",
+   "rows_pilot_kg_deposit.ttl": 51,
+   "rows_pilot_kg_demo.ttl": 3,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  },
+  {
+   "cq": "CQ13",
+   "status": "specified but untested",
+   "title": "Existence and activation of third-country rerouting",
+   "template_sparql": "SELECT ?origin ?via ?flowValue WHERE {\n  ?origin gvc:reroutedSupplies ?via .\n  OPTIONAL {\n    ?via intl:headquarteredIn ?viaCountry .\n    ?f a gvc:TradeFlow ; gvc:flowOrigin ?viaCountry ;\n       gvc:tradeValueUSD ?flowValue .\n  }\n}",
+   "required_input": "reroutedSupplies assertions between firms plus trade flows whose mirror-statistics anomalies evidence activation",
+   "expected_output": "rows of (origin firm, via firm, evidencing flow value)",
+   "rows_pilot_kg_deposit.ttl": 0,
+   "rows_pilot_kg_demo.ttl": 0,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  },
+  {
+   "cq": "CQ14",
+   "status": "specified but untested",
+   "title": "Sanctions and controls in force at time t",
+   "template_sparql": "SELECT ?measure ?cls ?from ?to ?d WHERE {\n  VALUES ?cls { core:Policy intl:ExportControl intl:Sanction\n                intl:FinancialSanction intl:TechTransferBan\n                intl:InvestmentRestriction intl:TradeMeasure }\n  ?measure a ?cls .\n  OPTIONAL { ?measure core:validFrom ?from }\n  OPTIONAL { ?measure core:validTo ?to }\n  OPTIONAL { ?measure intl:sanctionDate ?d }\n  FILTER(!BOUND(?from) || ?from <= \"2024-01-01\"^^xsd:date)\n  FILTER(!BOUND(?to)   || ?to   >= \"2024-01-01\"^^xsd:date)\n}",
+   "required_input": "validity intervals or designation dates populated on the policy layer (t = 2024-01-01 in the template)",
+   "expected_output": "rows of policies in force at t",
+   "rows_pilot_kg_deposit.ttl": 19,
+   "rows_pilot_kg_demo.ttl": 1,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  },
+  {
+   "cq": "CQ15",
+   "status": "specified but untested",
+   "title": "Exposure change between low- and high-intervention phases",
+   "template_sparql": "SELECT ?phase (COUNT(?s) AS ?n) WHERE {\n  ?s a intl:Sanction ; intl:sanctionDate ?d .\n  BIND(IF(?d >= \"2018-01-01\"^^xsd:date, \"high\", \"low\") AS ?phase)\n} GROUP BY ?phase",
+   "required_input": "designation dates spanning both phases under declared collection windows",
+   "expected_output": "counts per phase; interpretation bounded by SourceCoverage declarations (declared non-observation, Section 3.5)",
+   "rows_pilot_kg_deposit.ttl": 0,
+   "rows_pilot_kg_demo.ttl": 0,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  },
+  {
+   "cq": "CQ16",
+   "status": "specified but untested",
+   "title": "Alternative routes and recovery inputs after severance",
+   "template_sparql": "SELECT ?flow ?mag ?lag ?altVia WHERE {\n  ?st rdf:subject ?ev ; rdf:predicate bridge:disrupts ; rdf:object ?flow .\n  OPTIONAL { ?st bridge:magnitude ?mag }\n  OPTIONAL { ?st bridge:lag ?lag }\n  OPTIONAL {\n    ?flow gvc:flowOrigin ?origCountry .\n    ?firm intl:headquarteredIn ?origCountry ;\n          gvc:reroutedSupplies ?altVia .\n  }\n}",
+   "required_input": "reified disruption magnitudes and lags plus rerouting assertions (SD input)",
+   "expected_output": "rows of (severed flow, magnitude, lag, alternative route via)",
+   "rows_pilot_kg_deposit.ttl": 0,
+   "rows_pilot_kg_demo.ttl": 3,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  },
+  {
+   "cq": "CQ17",
+   "status": "specified but untested",
+   "title": "Price-index level around a policy event or shock",
+   "template_sparql": "SELECT ?idx ?product ?from ?v WHERE {\n  ?idx a gvc:PriceIndex ; gvc:priceOf ?product ; gvc:indexValue ?v .\n  OPTIONAL { ?idx core:validFrom ?from }\n} ORDER BY ?product ?from",
+   "required_input": "price index individuals aligned to event dates through their validity interval",
+   "expected_output": "rows of (index, product, period start, value) forming the SD price input",
+   "rows_pilot_kg_deposit.ttl": 0,
+   "rows_pilot_kg_demo.ttl": 0,
+   "note": "Template executes (syntax valid) but the answering data are not yet collected; the question is not answered at this release."
+  }
+ ],
  "all_pass": true
 }
